@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -34,6 +35,17 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Book whereWhatStayed($value)
  * @mixin \Eloquent
  */
+#[Fillable([
+    'title',
+    'author',
+    'publisher',
+    'published_year',
+    'finished_year',
+    'rating',
+    'in_short',
+    'what_stayed',
+    'read_it_if',
+])]
 class Book extends Model
 {
     //
