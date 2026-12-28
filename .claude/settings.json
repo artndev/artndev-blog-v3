@@ -10,5 +10,7 @@
       "Read(~/**/*.env)",
       "Read(~/**/.envrc)"
     ]
-  }
+  },
+  "blockReadsOutsideWorkingDirectories": true,
+  "blockWritesOutsideWorkingDirectories": true
 }
