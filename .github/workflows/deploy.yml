@@ -59,6 +59,8 @@ jobs:
     concurrency: production
 
     steps:
+      - uses: actions/checkout@v5
+
       - name: Deploy to VPS
         env:
           HOST: ${{ secrets.VPS_HOST }}
@@ -69,4 +71,34 @@ jobs:
           echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           echo "$SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh "artyom@$HOST"
+
+          ssh "artyom@$HOST" 'mkdir -p ~/blog && cat > ~/blog/compose.yaml' < compose.prod.yaml
+
+          ssh "artyom@$HOST" "SITE_IP='$HOST' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd ~/blog
+
+          # Only the first time: create the settings with random passwords.
+          # They stay on the server, and later deploys never change them.
+          if [ ! -e .env ]; then
+            app_key=$(openssl rand -base64 32)
+            db_password=$(openssl rand -hex 24)
+            umask 077
+            {
+              echo "APP_NAME=Blog"
+              echo "APP_ENV=production"
+              echo "APP_DEBUG=false"
+              echo "APP_KEY=base64:$app_key"
+              echo "APP_URL=https://$SITE_IP"
+              echo "SITE_IP=$SITE_IP"
+              echo "DB_DATABASE=blog"
+              echo "DB_USERNAME=blog_app"
+              echo "DB_PASSWORD=$db_password"
+            } > .env
+          fi
+
+          docker compose pull -q < /dev/null
+          docker compose up -d --wait < /dev/null
+          docker image prune -f < /dev/null
+          docker compose ps
+          REMOTE
