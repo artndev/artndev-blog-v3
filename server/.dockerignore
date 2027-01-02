@@ -1,0 +1,26 @@
+# Passwords must never end up in the image.
+.env
+.env.*
+
+.git
+node_modules
+vendor
+tests
+compose.yaml
+
+bootstrap/cache/*.php
+database/*.sqlite
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Editor and AI helper files.
+.agents
+.claude
+.mcp.json
+_ide_helper*.php
+AGENTS.md
+CLAUDE.md
